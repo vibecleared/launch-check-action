@@ -1,0 +1,16 @@
+name: Self-test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        id: vc
+        with:
+          url: https://vibecleared.com
+          fail-on: high
+      - run: echo "Launch Score ${{ steps.vc.outputs.score }} (${{ steps.vc.outputs.grade }}), passed=${{ steps.vc.outputs.passed }}"
