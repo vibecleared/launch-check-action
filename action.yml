@@ -1,5 +1,5 @@
 name: VibeCleared launch check
-description: Check your live site for leaked keys, open Supabase data, test-mode payments and EU rules. Fail the build on serious findings.
+description: Check your live site for leaked keys, open Supabase/Firebase data, test-mode payments and EU rules. Fails on serious issues.
 author: VibeCleared
 branding:
   icon: shield
