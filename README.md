@@ -57,7 +57,7 @@ repository secret `VIBECLEARED_KEY`. The step then re-checks your report's site 
           min-score: 70
 ```
 
-A key works for 7 days after the report (5 re-checks), or as long as the site is monitored (3 re-checks a day).
+A key works for 7 days after the report (5 re-checks), or as long as the site is monitored (3 re-checks a day). For a re-check on every deploy, the CI plan (€19/month on the report page) allows 30 re-checks a day.
 When the re-checks are used up and `url` is set, the step runs a free scan instead and warns.
 
 ## Inputs
