@@ -1,0 +1,52 @@
+name: VibeCleared launch check
+description: Check your live site the way a stranger sees it (leaked keys, open Supabase/Firebase data, AI endpoints, test-mode payments, EU rules) and fail the build on serious findings.
+author: VibeCleared
+branding:
+  icon: shield
+  color: orange
+inputs:
+  url:
+    description: Address to check, e.g. https://example.com or your preview URL. Optional when api-key is set (then the site of your paid report is re-checked).
+    required: false
+  fail-on:
+    description: "Fail the step on findings at or above this severity: critical, high, medium, low or none."
+    required: false
+    default: high
+  min-score:
+    description: Also fail when the Launch Score (0-100) is below this number. Empty = no minimum.
+    required: false
+    default: ""
+  api-key:
+    description: Optional report key (vc_...) from "Connect your AI agent" on a paid report. Store it as a secret. With a key the step re-checks your report's site and shows what was fixed.
+    required: false
+    default: ""
+  timeout:
+    description: Seconds to wait for the scan.
+    required: false
+    default: "300"
+  fail-on-error:
+    description: Fail the step when the scan itself could not run (network, limits). Set to false to only warn.
+    required: false
+    default: "true"
+  api-base:
+    description: API address (for testing).
+    required: false
+    default: https://vibecleared.com
+outputs:
+  score:
+    description: Launch Score 0-100
+  grade:
+    description: Grade A-F
+  verdict:
+    description: Verdict of the scan
+  passed:
+    description: "\"true\" when no finding reached fail-on and the score met min-score"
+  blocking:
+    description: Number of findings that failed the gate
+  scan-id:
+    description: Scan id
+  report-url:
+    description: Link to the scan or report
+runs:
+  using: node24
+  main: index.js
