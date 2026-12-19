@@ -84,6 +84,8 @@ When the re-checks are used up and `url` is set, the step runs a free scan inste
 
 The step also writes a job summary and an error annotation for each blocking finding.
 
+For a paid report, the summary and `report-url` hold a read-only team link, never the private report link: anyone who can read the job summary (on a public repository, everyone) sees the findings but cannot buy, re-check or manage anything. Revoke team links on the report's AI agent page. Keep `scan-id` private, like the report link.
+
 ## Limits and privacy
 
 - Free scans: 10 per hour per IP address. The step waits and retries when the service is busy.

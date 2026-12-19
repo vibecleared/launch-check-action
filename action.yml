@@ -46,7 +46,7 @@ outputs:
   scan-id:
     description: Scan id
   report-url:
-    description: Link to the scan or report
+    description: Free scan page, or for a paid report a read-only team link (revocable on the report's AI agent page)
 runs:
   using: node24
   main: index.js

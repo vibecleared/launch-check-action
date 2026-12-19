@@ -75,9 +75,9 @@ async function run() {
   // Wait for the result.
   let out = r.data;
   while (out.status === 'pending') {
-    if (Date.now() > deadline) throw new Error(`The scan did not finish within ${timeoutS} s. Scan id: ${out.scan_id}`);
+    if (Date.now() > deadline) throw new Error(`The scan did not finish within ${timeoutS} s.`); // no scan id: logs of public repos are public
     await sleep(10_000);
-    const s = await call(base, 'GET', `/api/v1/scans/${encodeURIComponent(out.scan_id)}${qs}`);
+    const s = await call(base, 'GET', `/api/v1/scans/${encodeURIComponent(out.scan_id)}${qs}`, { key: mode === 'recheck' ? key : '' });
     if (s.status >= 400) throw new Error(s.data.error || `HTTP ${s.status}`);
     out = { ...s.data, comparison: out.comparison || s.data.comparison };
   }
@@ -93,7 +93,9 @@ async function run() {
   setOutput('passed', String(!!g.passed));
   setOutput('blocking', g.blocking.length);
   setOutput('scan-id', out.scan_id);
-  setOutput('report-url', out.report_url || `${base}/scan/${out.scan_id}`);
+  // A paid report's private link gives control over it, so shared places (summary, outputs) get the read-only team link.
+  const shareUrl = out.paid ? out.team_url || '' : out.report_url || `${base}/scan/${out.scan_id}`;
+  setOutput('report-url', shareUrl);
 
   for (const b of g.blocking) cmd('error', { title: `VibeCleared: ${b.severity}` }, b.title);
 
@@ -111,8 +113,8 @@ async function run() {
   const c = out.comparison;
   if (c) s += `Since the last scan: **${c.fixed?.length ?? 0} fixed**, ${c.still_open?.length ?? 0} still open, ${c.new?.length ?? 0} new.\n\n`;
   s += out.paid
-    ? `Evidence, fixes and fix prompts: ${out.report_url}\n`
-    : `Evidence, fixes and AI fix prompts for every finding are in the full report: ${out.report_url || `${base}/scan/${out.scan_id}`}\n`;
+    ? (shareUrl ? `Read-only report for the team: ${shareUrl}\n` : 'Evidence, fixes and fix prompts are in your report (link in your e-mail).\n')
+    : `Evidence, fixes and AI fix prompts for every finding are in the full report: ${shareUrl}\n`;
   summary(s);
   console.log(`VibeCleared: ${out.url} — Launch Score ${out.launch_score} (${out.grade}), ${g.passed ? 'passed' : `failed (${g.blocking.length} blocking)`}.`);
   if (!g.passed) process.exitCode = 1;
